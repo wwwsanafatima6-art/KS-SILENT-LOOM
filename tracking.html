@@ -1,0 +1,190 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Order | KS Silent Loom</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="bg-stone-50">
+
+    <nav class="bg-white">
+        <div class="flex items-center justify-between px-10 py-5">
+
+            <a href="index.html" class="text-2xl font-bold">
+                KS | SILENT LOOM
+            </a>
+
+            <div class="flex gap-8 text-sm font-medium">
+                <a href="index.html" class="hover:text-gray-500">Home</a>
+                <a href="designs.html" class="hover:text-gray-500">Designs</a>
+                <a href="order.html" class="hover:text-gray-500">Order Now</a>
+                <a href="tracking.html" class="hover:text-gray-500">Track Order</a>
+                <a href="about.html" class="hover:text-gray-500">About</a>
+            </div>
+
+        </div>
+    </nav>
+
+    <section class="bg-stone-100 py-20 text-center">
+
+        <p class="text-sm tracking-widest text-gray-500">
+            ORDER STATUS
+        </p>
+
+        <h1 class="text-5xl font-bold mt-3">
+            Track Your Order
+        </h1>
+
+        <p class="text-gray-600 mt-4">
+            Enter your order ID to check the progress of your outfit.
+        </p>
+
+    </section>
+
+    <section class="py-20 px-10">
+
+        <div class="max-w-2xl mx-auto bg-white p-10 shadow-sm">
+
+            <h2 class="text-2xl font-bold text-center mb-3">
+                Find Your Order
+            </h2>
+
+            <p class="text-gray-500 text-center mb-8">
+                Enter the Order ID provided after placing your order.
+            </p>
+
+            <form id="trackingForm">
+
+                <label class="block mb-2 font-medium">
+                    Order ID
+                </label>
+
+                <input
+                    type="text"
+                    id="orderId"
+                    placeholder="Paste your complete Order ID"
+                    required
+                    class="w-full border border-gray-300 p-4">
+
+                <button type="submit"
+                    class="w-full bg-black text-white py-4 mt-5 font-medium hover:bg-gray-700">
+                    Track Order
+                </button>
+
+            </form>
+
+            <div id="orderResult"
+                class="mt-8 text-center whitespace-pre-line">
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="pb-20 px-10">
+
+        <div class="max-w-4xl mx-auto">
+
+            <h2 class="text-3xl font-bold text-center mb-10">
+                Order Journey
+            </h2>
+
+            <div class="grid grid-cols-4 gap-5 text-center">
+
+                <div class="bg-white border border-gray-200 p-6">
+                    <h3 class="text-3xl font-bold">01</h3>
+                    <p class="font-semibold mt-3">Order Received</p>
+                </div>
+
+                <div class="bg-white border border-gray-200 p-6">
+                    <h3 class="text-3xl font-bold">02</h3>
+                    <p class="font-semibold mt-3">Stitching</p>
+                </div>
+
+                <div class="bg-white border border-gray-200 p-6">
+                    <h3 class="text-3xl font-bold">03</h3>
+                    <p class="font-semibold mt-3">Quality Check</p>
+                </div>
+
+                <div class="bg-white border border-gray-200 p-6">
+                    <h3 class="text-3xl font-bold">04</h3>
+                    <p class="font-semibold mt-3">Ready</p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <footer class="bg-black text-white py-10 px-10">
+
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+
+            <div>
+                <h2 class="text-2xl font-bold">
+                    KS | SILENT LOOM
+                </h2>
+
+                <p class="text-gray-400 mt-2">
+                    Your Style, Perfectly Stitched.
+                </p>
+            </div>
+
+            <a href="index.html" class="hover:text-gray-400">
+                Back to Home
+            </a>
+
+        </div>
+
+    </footer>
+
+    <script>
+        const form = document.getElementById("trackingForm");
+        const result = document.getElementById("orderResult");
+
+        form.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            const id = document.getElementById("orderId").value.trim();
+
+            result.textContent = "Searching for your order...";
+            result.style.color = "black";
+
+            try {
+                const response = await fetch("/orders/" + encodeURIComponent(id));
+                const data = await response.json();
+
+                if (!response.ok) {
+                    result.textContent = data.message || "Order not found.";
+                    result.style.color = "red";
+                    return;
+                }
+
+                result.textContent =
+                    "ORDER FOUND!\n\n" +
+                    "Customer Name: " + data.customer + "\n" +
+                    "Phone: " + data.phone + "\n" +
+                    "City: " + data.city + "\n" +
+                    "Dress Type: " + data.design + "\n" +
+                    "Fabric: " + data.fabric + "\n" +
+                    "Order Status: " + data.status;
+
+                result.style.color = "green";
+
+            } catch (error) {
+                result.textContent = "Unable to connect to server.";
+                result.style.color = "red";
+            }
+        });
+    </script>
+
+</body>
+
+</html>
+```

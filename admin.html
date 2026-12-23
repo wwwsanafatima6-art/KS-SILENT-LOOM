@@ -1,0 +1,257 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | KS Silent Loom</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="bg-stone-50">
+
+    <nav class="bg-white px-10 py-5 flex justify-between items-center">
+
+        <a href="index.html" class="text-2xl font-bold">
+            KS | SILENT LOOM
+        </a>
+
+        <div class="flex items-center gap-8 text-sm font-medium">
+            <a href="index.html" class="hover:text-gray-500">Home</a>
+            <a href="order.html" class="hover:text-gray-500">Place Order</a>
+            <a href="tracking.html" class="hover:text-gray-500">Track Order</a>
+
+            <button
+                onclick="logoutAdmin()"
+               class="bg-black text-white px-5 py-2 hover:bg-gray-700 transition">
+                Logout
+            </button>
+        </div>
+
+    </nav>
+
+    <section class="bg-stone-100 py-12 text-center">
+        <p class="text-sm tracking-widest text-gray-500">
+            MANAGEMENT
+        </p>
+
+        <h1 class="text-4xl font-bold mt-3">
+            Admin Dashboard
+        </h1>
+
+        <p class="text-gray-600 mt-3">
+            Manage customer orders and update their progress.
+        </p>
+    </section>
+
+    <section class="max-w-7xl mx-auto px-6 py-12">
+
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-2xl font-bold">
+                All Customer Orders
+            </h2>
+
+            <button onclick="loadOrders()"
+                class="bg-black text-white px-6 py-3 hover:bg-gray-700">
+                Refresh Orders
+            </button>
+        </div>
+
+        <p id="message" class="mb-5 text-center font-medium"></p>
+
+        <div class="overflow-x-auto bg-white shadow-sm">
+
+            <table class="w-full text-left">
+
+                <thead class="bg-stone-200">
+                    <tr>
+                        <th class="p-4">Customer</th>
+                        <th class="p-4">Phone</th>
+                        <th class="p-4">Design</th>
+                        <th class="p-4">Order ID</th>
+                        <th class="p-4">Status</th>
+                        <th class="p-4">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="ordersTable"></tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <footer class="bg-black text-white py-8 text-center">
+        <h2 class="text-xl font-bold">KS | SILENT LOOM</h2>
+        <p class="text-gray-400 mt-2">
+            Your Style, Perfectly Stitched.
+        </p>
+    </footer>
+
+    <script>
+
+        async function loadOrders() {
+
+            const table = document.getElementById("ordersTable");
+            const message = document.getElementById("message");
+
+            table.replaceChildren();
+            message.textContent = "Loading orders...";
+            message.style.color = "black";
+
+            try {
+
+                const response = await fetch("/orders");
+                const orders = await response.json();
+
+                if (!response.ok) {
+                    throw new Error("Unable to fetch orders");
+                }
+
+                if (orders.length === 0) {
+                    message.textContent = "No orders found.";
+                    return;
+                }
+
+                message.textContent = "";
+
+                orders.forEach(order => {
+
+                    const row = document.createElement("tr");
+                    row.className = "border-b border-gray-200";
+
+                    const customer = document.createElement("td");
+                    customer.className = "p-4";
+                    customer.textContent = order.customer || "";
+
+                    const phone = document.createElement("td");
+                    phone.className = "p-4";
+                    phone.textContent = order.phone || "";
+
+                    const design = document.createElement("td");
+                    design.className = "p-4";
+                    design.textContent = order.design || "";
+
+                    const id = document.createElement("td");
+                    id.className = "p-4 text-xs";
+                    id.textContent = order._id;
+
+                    const statusCell = document.createElement("td");
+                    statusCell.className = "p-4";
+
+                    const select = document.createElement("select");
+                    select.className = "border border-gray-300 p-2";
+
+                    const statuses = [
+                        "Pending",
+                        "Stitching",
+                        "Quality Check",
+                        "Ready"
+                    ];
+
+                    statuses.forEach(status => {
+                        const option = document.createElement("option");
+                        option.value = status;
+                        option.textContent = status;
+                        select.appendChild(option);
+                    });
+
+                    select.value = order.status;
+                    statusCell.appendChild(select);
+
+                    const actionCell = document.createElement("td");
+                    actionCell.className = "p-4";
+
+                    const button = document.createElement("button");
+                    button.textContent = "Update";
+                    button.className = "bg-black text-white px-4 py-2 hover:bg-gray-700";
+
+                    button.addEventListener("click", async function () {
+
+                        button.disabled = true;
+                        button.textContent = "Updating...";
+
+                        try {
+
+                            const response = await fetch(
+                                "/orders/" + order._id + "/status",
+                                {
+                                    method: "PUT",
+                                    headers: {
+                                        "Content-Type": "application/json"
+                                    },
+                                    body: JSON.stringify({
+                                        status: select.value
+                                    })
+                                }
+                            );
+
+                            const data = await response.json();
+
+                            if (!response.ok) {
+                                throw new Error(data.message);
+                            }
+
+                            message.textContent = "Order status updated successfully!";
+                            message.style.color = "green";
+
+                            await loadOrders();
+
+                        } catch (error) {
+
+                            message.textContent = error.message;
+                            message.style.color = "red";
+
+                        } finally {
+                            button.disabled = false;
+                            button.textContent = "Update";
+                        }
+
+                    });
+
+                    actionCell.appendChild(button);
+
+                    row.append(
+                        customer,
+                        phone,
+                        design,
+                        id,
+                        statusCell,
+                        actionCell
+                    );
+
+                    table.appendChild(row);
+
+                });
+
+            } catch (error) {
+
+                message.textContent = "Unable to load orders.";
+                message.style.color = "red";
+
+            }
+
+        }
+
+        async function logoutAdmin() {
+
+            const response = await fetch("/admin/logout", {
+                method: "POST"
+            });
+
+            if (response.ok) {
+                window.location.href = "/login.html";
+            }
+
+        }
+
+        loadOrders();
+
+    </script>
+
+</body>
+
+</html>
