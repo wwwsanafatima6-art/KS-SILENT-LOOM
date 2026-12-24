@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -23,9 +22,8 @@
             <a href="order.html" class="hover:text-gray-500">Place Order</a>
             <a href="tracking.html" class="hover:text-gray-500">Track Order</a>
 
-            <button
-                onclick="logoutAdmin()"
-               class="bg-black text-white px-5 py-2 hover:bg-gray-700 transition">
+            <button onclick="logoutAdmin()"
+                class="bg-black text-white px-5 py-2 hover:bg-gray-700 transition">
                 Logout
             </button>
         </div>
@@ -33,6 +31,7 @@
     </nav>
 
     <section class="bg-stone-100 py-12 text-center">
+
         <p class="text-sm tracking-widest text-gray-500">
             MANAGEMENT
         </p>
@@ -44,11 +43,13 @@
         <p class="text-gray-600 mt-3">
             Manage customer orders and update their progress.
         </p>
+
     </section>
 
     <section class="max-w-7xl mx-auto px-6 py-12">
 
         <div class="flex justify-between items-center mb-8">
+
             <h2 class="text-2xl font-bold">
                 All Customer Orders
             </h2>
@@ -57,6 +58,7 @@
                 class="bg-black text-white px-6 py-3 hover:bg-gray-700">
                 Refresh Orders
             </button>
+
         </div>
 
         <p id="message" class="mb-5 text-center font-medium"></p>
@@ -70,6 +72,7 @@
                         <th class="p-4">Customer</th>
                         <th class="p-4">Phone</th>
                         <th class="p-4">Design</th>
+                        <th class="p-4">Reference Images</th>
                         <th class="p-4">Order ID</th>
                         <th class="p-4">Status</th>
                         <th class="p-4">Action</th>
@@ -85,10 +88,13 @@
     </section>
 
     <footer class="bg-black text-white py-8 text-center">
+
         <h2 class="text-xl font-bold">KS | SILENT LOOM</h2>
+
         <p class="text-gray-400 mt-2">
             Your Style, Perfectly Stitched.
         </p>
+
     </footer>
 
     <script>
@@ -105,11 +111,12 @@
             try {
 
                 const response = await fetch("/orders");
-                const orders = await response.json();
 
                 if (!response.ok) {
                     throw new Error("Unable to fetch orders");
                 }
+
+                const orders = await response.json();
 
                 if (orders.length === 0) {
                     message.textContent = "No orders found.";
@@ -135,6 +142,55 @@
                     design.className = "p-4";
                     design.textContent = order.design || "";
 
+                    const imageCell = document.createElement("td");
+                    imageCell.className = "p-4";
+
+                    const images = [...(order.referenceImages || [])];
+
+                    if (images.length === 0 && order.referenceImage?.data?.data) {
+                        images.push(order.referenceImage);
+                    }
+
+                    if (images.length > 0) {
+
+                        const imageContainer = document.createElement("div");
+                        imageContainer.className = "flex flex-wrap gap-2";
+
+                        images.forEach((img, index) => {
+
+                            if (!img.data || !img.data.data) return;
+
+                            const image = document.createElement("img");
+
+                            const bytes = new Uint8Array(img.data.data);
+
+                            let binary = "";
+
+                            for (let i = 0; i < bytes.length; i++) {
+                                binary += String.fromCharCode(bytes[i]);
+                            }
+
+                            const base64 = btoa(binary);
+
+                            image.src = "data:" + img.contentType +
+                                ";base64," + base64;
+
+                            image.className = "w-20 h-20 object-cover rounded-lg";
+
+                            image.alt = "Reference Image " + (index + 1);
+
+                            imageContainer.appendChild(image);
+
+                        });
+
+                        imageCell.appendChild(imageContainer);
+
+                    } else {
+
+                        imageCell.textContent = "No Image";
+
+                    }
+
                     const id = document.createElement("td");
                     id.className = "p-4 text-xs";
                     id.textContent = order._id;
@@ -153,19 +209,25 @@
                     ];
 
                     statuses.forEach(status => {
+
                         const option = document.createElement("option");
+
                         option.value = status;
                         option.textContent = status;
+
                         select.appendChild(option);
+
                     });
 
-                    select.value = order.status;
+                    select.value = order.status || "Pending";
+
                     statusCell.appendChild(select);
 
                     const actionCell = document.createElement("td");
                     actionCell.className = "p-4";
 
                     const button = document.createElement("button");
+
                     button.textContent = "Update";
                     button.className = "bg-black text-white px-4 py-2 hover:bg-gray-700";
 
@@ -195,10 +257,10 @@
                                 throw new Error(data.message);
                             }
 
+                            await loadOrders();
+
                             message.textContent = "Order status updated successfully!";
                             message.style.color = "green";
-
-                            await loadOrders();
 
                         } catch (error) {
 
@@ -206,8 +268,10 @@
                             message.style.color = "red";
 
                         } finally {
+
                             button.disabled = false;
                             button.textContent = "Update";
+
                         }
 
                     });
@@ -218,6 +282,7 @@
                         customer,
                         phone,
                         design,
+                        imageCell,
                         id,
                         statusCell,
                         actionCell

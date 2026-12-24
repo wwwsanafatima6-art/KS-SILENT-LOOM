@@ -15,6 +15,14 @@ const orderSchema = new mongoose.Schema({
     shirt: String,
     trouser: String,
     instructions: String,
+    referenceImage: {
+        data: Buffer,
+        contentType: String
+    },
+    referenceImages: [{
+        data: Buffer,
+        contentType: String
+    }],
     status: {
         type: String,
         default: "Pending",
@@ -59,4 +67,3 @@ module.exports = {
     getAllOrders,
     updateStatus
 };
-

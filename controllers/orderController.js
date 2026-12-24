@@ -22,9 +22,31 @@ async function getOrder(req, res) {
 
 async function createOrder(req, res) {
     try {
-        const order = await Order.createOrder(req.body);
+        const fields = [
+            "customer", "phone", "email", "city",
+            "design", "fabric", "shoulder", "chest",
+            "waist", "sleeve", "shirt", "trouser",
+            "instructions"
+        ];
 
-        res.status(201).json(order);
+        const orderData = {};
+
+        fields.forEach(function (field) {
+            orderData[field] = req.body[field];
+        });
+
+        orderData.referenceImages = (req.files || []).map(function (file) {
+            return {
+                data: file.buffer,
+                contentType: file.mimetype
+            };
+        });
+
+        const order = await Order.createOrder(orderData);
+
+        res.status(201).json({
+            _id: order._id
+        });
 
     } catch (error) {
         res.status(500).json({
